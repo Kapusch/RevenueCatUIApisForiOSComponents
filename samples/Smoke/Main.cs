@@ -20,6 +20,14 @@ public class AppDelegate : UIApplicationDelegate
 		var apiKey = Environment.GetEnvironmentVariable("REVENUECAT_API_KEY") ?? "appl_placeholder";
 		RCPurchases.ConfigureWithAPIKey(apiKey);
 
+		if (Environment.GetEnvironmentVariable("SMOKE_SCREEN") == "customer-center")
+		{
+			var customerCenter = RevenueCatCustomerCenter.CreateViewController(new CustomerCenterEvents(root));
+			root.PresentViewController(customerCenter, true, null);
+			Console.WriteLine($"REVENUECATUI_NATIVE_SMOKE_OK {customerCenter.GetType().Name}");
+			return true;
+		}
+
 		var paywall = RevenueCatPaywall.CreateViewController(new SmokeEvents(root), displayCloseButton: true);
 		root.AddChildViewController(paywall);
 		paywall.View!.Frame = root.View!.Bounds;
@@ -55,4 +63,24 @@ sealed class SmokeEvents(UIViewController root) : IPaywallViewControllerDelegate
 			child.RemoveFromParentViewController();
 		}
 	}
+}
+
+sealed class CustomerCenterEvents(UIViewController root) : ICustomerCenterViewControllerDelegate
+{
+	public void RestoreInitiated(CustomerCenterResume resume)
+	{
+		Console.WriteLine("REVENUECATUI_EVENT customer_center_restore_initiated");
+		resume.Proceed();
+	}
+
+	public void CustomActionSelected(string actionId, string? purchaseId) =>
+		Console.WriteLine($"REVENUECATUI_EVENT customer_center_custom_action {actionId} {purchaseId}");
+
+	public void DismissRequested()
+	{
+		Console.WriteLine("REVENUECATUI_EVENT customer_center_dismiss_requested");
+		root.DismissViewController(true, null);
+	}
+
+	public void Dismissed() => Console.WriteLine("REVENUECATUI_EVENT customer_center_dismissed");
 }

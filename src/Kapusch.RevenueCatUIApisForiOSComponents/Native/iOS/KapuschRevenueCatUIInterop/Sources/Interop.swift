@@ -31,7 +31,8 @@ private enum Event: Int32 {
     case released = 12
 }
 
-private final class ResumeStore {
+/// Pending `resume` closures of the paywall and the Customer Center, answered with `krcui_resume`.
+final class ResumeStore {
     static let shared = ResumeStore()
     private let lock = NSLock()
     private var next: Int64 = 0
@@ -52,7 +53,7 @@ private final class ResumeStore {
 
 private var forwarderKey: UInt8 = 0
 
-private func object(_ value: AnyObject?) -> UnsafeMutableRawPointer? {
+func object(_ value: AnyObject?) -> UnsafeMutableRawPointer? {
     value.map { Unmanaged.passUnretained($0).toOpaque() }
 }
 
@@ -165,7 +166,7 @@ public func paywallNew(_ offering: UnsafeMutableRawPointer?,
     return Unmanaged.passRetained(controller).toOpaque()
 }
 
-/// Answers a purchaseInitiated or restoreInitiated event once. Returns -1 for an unknown token.
+/// Answers a purchaseInitiated or restoreInitiated event (paywall or Customer Center) once. Returns -1 for an unknown token.
 @_cdecl("krcui_resume")
 public func resume(_ token: Int64, _ proceed: Int32) -> Int32 {
     guard let resume = ResumeStore.shared.take(token) else { return -1 }

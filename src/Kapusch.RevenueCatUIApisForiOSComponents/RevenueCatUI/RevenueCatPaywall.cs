@@ -153,7 +153,7 @@ public static unsafe partial class RevenueCatPaywall
 		}
 	}
 
-	private static T Get<T>(IntPtr handle)
+	internal static T Get<T>(IntPtr handle)
 		where T : NSObject =>
 		Runtime.GetNSObject<T>(handle) ?? throw new InvalidOperationException($"RevenueCatUI sent no {typeof(T).Name}.");
 

@@ -1,11 +1,11 @@
 # RevenueCatUIApisForiOSComponents
 
 Thin .NET 10 iOS interop for [RevenueCat Paywalls](https://www.revenuecat.com/docs/tools/paywalls)
-(RevenueCatUI). NuGet ID: **Kapusch.RevenueCatUI.iOS**.
+and the [Customer Center](https://www.revenuecat.com/docs/tools/customer-center) (RevenueCatUI). NuGet ID: **Kapusch.RevenueCatUI.iOS**.
 
-Paywalls are designed in the RevenueCat dashboard and rendered natively by RevenueCatUI. This
-package exposes RevenueCatUI's `PaywallViewController` and its delegate to .NET, nothing more: it
-creates the controller, forwards every delegate call (including the purchase and restore hooks
+Paywalls and the Customer Center are designed in the RevenueCat dashboard and rendered natively by
+RevenueCatUI. This package exposes RevenueCatUI's `PaywallViewController`,
+`CustomerCenterViewController` and their delegates to .NET, nothing more: it creates the controllers, forwards every delegate call (including the purchase and restore hooks
 that wait for an answer) and supports offering updates and custom variables. Purchases are
 performed by the RevenueCat SDK; entitlement, navigation and analytics decisions stay in the app.
 

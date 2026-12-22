@@ -3,7 +3,7 @@
 ## Install
 
 ```xml
-<PackageReference Include="Kapusch.RevenueCatUI.iOS" Version="1.0.0" />
+<PackageReference Include="Kapusch.RevenueCatUI.iOS" Version="1.1.0" />
 ```
 
 The package brings `Kebechet.Maui.RevenueCat.iOS` in the matching version range. Configure the core
@@ -54,3 +54,30 @@ thread.
 - Exit offers are routed to the same delegate.
 - Paywall language follows the core SDK's preferred UI locale
   (`RCPurchases.SharedPurchases.OverridePreferredUILocale`, or the device language).
+
+## Show the Customer Center
+
+The [Customer Center](https://www.revenuecat.com/docs/tools/customer-center) is configured in the
+RevenueCat dashboard: management options, texts, colors, support email and support tickets.
+
+```csharp
+sealed class CustomerCenterEvents(UIViewController presenter) : ICustomerCenterViewControllerDelegate
+{
+	public void DismissRequested() => presenter.DismissViewController(true, null);
+
+	public void Dismissed()
+	{
+		// The Customer Center is gone, closed by its button or by a swipe.
+	}
+}
+
+var customerCenter = RevenueCatCustomerCenter.CreateViewController(new CustomerCenterEvents(parentViewController));
+parentViewController.PresentViewController(customerCenter, true, null);
+```
+
+- Present it modally. It brings its own navigation bar and close button.
+- `DismissRequested` fires for the close button; the controller does not close itself. `Dismissed`
+  fires once a presented controller is gone.
+- `RestoreInitiated` holds the restore until `Proceed()` or `Cancel()` is called. The default
+  proceeds immediately.
+- Its language follows the core SDK's preferred UI locale, like the paywall.
